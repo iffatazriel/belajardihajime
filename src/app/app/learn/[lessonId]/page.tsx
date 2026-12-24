@@ -17,11 +17,9 @@ export default async function LessonPage({
   if (!session) redirect("/login");
 
   const { lessonId } = await params;
-  const [detail, dash] = await Promise.all([
-    store.getLessonDetail(lessonId, session.userId),
-    store.getStudentDashboard(session.userId),
-  ]);
+  const detail = await store.getLessonDetail(lessonId, session.userId);
   if (!detail) notFound();
+  const dash = await store.getStudentDashboard(session.userId);
   if (!dash) redirect("/login");
 
   const { unlockedIds } = computeCurriculumAccess({

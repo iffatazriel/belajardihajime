@@ -26,13 +26,14 @@ export default async function ExamPage({
         ? "level_exam"
         : "chapter_exam");
 
-  const [chapter, level, cooldown] = await Promise.all([
-    kind === "chapter_exam" ? store.getChapterById(examId) : Promise.resolve(null),
-    kind === "level_exam" ? store.getLevelById(examId) : Promise.resolve(null),
+  const chapter =
+    kind === "chapter_exam" ? await store.getChapterById(examId) : null;
+  const level =
+    kind === "level_exam" ? await store.getLevelById(examId) : null;
+  const cooldown =
     kind === "chapter_exam" || kind === "level_exam"
-      ? store.getExamCooldownStatus(session.userId, kind, examId)
-      : Promise.resolve(null),
-  ]);
+      ? await store.getExamCooldownStatus(session.userId, kind, examId)
+      : null;
 
   const title =
     kind === "tryout_n5"

@@ -23,10 +23,10 @@ function initDb(): {
   }
 
   if (!globalThis.__nihongoPgClient) {
-    // prepare: false + fetch_types: false are essential for Supabase Supavisor Transaction Pooler (port 6543)
-    // to prevent startup pg_type roundtrips and statement timeouts (code 57014).
+    // prepare: false + fetch_types: false are essential for Supabase Supavisor Transaction Pooler (port 6543).
+    // Keep max: 10 for concurrent users while avoiding intra-request Promise.all pipelining in store-pg.ts.
     globalThis.__nihongoPgClient = postgres(connectionString, {
-      max: 3,
+      max: 10,
       idle_timeout: 20,
       max_lifetime: 60 * 5,
       connect_timeout: 15,

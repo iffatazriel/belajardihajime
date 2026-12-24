@@ -374,11 +374,9 @@ export const pgStore = {
     lessons: Lesson[];
   }> {
     const conn = requireDb();
-    const [lvRows, chRows, lesRows] = await Promise.all([
-      conn.select().from(levels).orderBy(asc(levels.orderIndex)),
-      conn.select().from(chapters).orderBy(asc(chapters.orderIndex)),
-      conn.select().from(lessons).orderBy(asc(lessons.orderIndex)),
-    ]);
+    const lvRows = await conn.select().from(levels).orderBy(asc(levels.orderIndex));
+    const chRows = await conn.select().from(chapters).orderBy(asc(chapters.orderIndex));
+    const lesRows = await conn.select().from(lessons).orderBy(asc(lessons.orderIndex));
     return { levels: lvRows, chapters: chRows, lessons: lesRows };
   },
 
@@ -468,25 +466,30 @@ export const pgStore = {
       .limit(1);
     if (!lesson) return null;
 
-    const [chapterRows, progRows, qRows, chapterLessons] = await Promise.all([
-      conn.select().from(chapters).where(eq(chapters.id, lesson.chapterId)).limit(1),
-      conn
-        .select()
-        .from(lessonProgress)
-        .where(
-          and(
-            eq(lessonProgress.userId, userId),
-            eq(lessonProgress.lessonId, lessonId)
-          )
+    const chapterRows = await conn
+      .select()
+      .from(chapters)
+      .where(eq(chapters.id, lesson.chapterId))
+      .limit(1);
+    const progRows = await conn
+      .select()
+      .from(lessonProgress)
+      .where(
+        and(
+          eq(lessonProgress.userId, userId),
+          eq(lessonProgress.lessonId, lessonId)
         )
-        .limit(1),
-      conn.select().from(questions).where(eq(questions.lessonId, lessonId)),
-      conn
-        .select()
-        .from(lessons)
-        .where(eq(lessons.chapterId, lesson.chapterId))
-        .orderBy(asc(lessons.orderIndex)),
-    ]);
+      )
+      .limit(1);
+    const qRows = await conn
+      .select()
+      .from(questions)
+      .where(eq(questions.lessonId, lessonId));
+    const chapterLessons = await conn
+      .select()
+      .from(lessons)
+      .where(eq(lessons.chapterId, lesson.chapterId))
+      .orderBy(asc(lessons.orderIndex));
 
     const chapter = chapterRows[0] ?? null;
     const level = chapter
@@ -553,32 +556,27 @@ export const pgStore = {
   async getStudentShellSummary(userId: string) {
     const conn = requireDb();
     const now = new Date();
-    const [userRows, dueRows, completedRows, lessonRows] = await Promise.all([
-      conn
-        .select({ streakCount: users.streakCount })
-        .from(users)
-        .where(eq(users.id, userId))
-        .limit(1),
-      conn
-        .select({ id: reviewItems.id })
-        .from(reviewItems)
-        .where(
-          and(
-            eq(reviewItems.userId, userId),
-            lte(reviewItems.nextReviewAt, now)
-          )
-        ),
-      conn
-        .select({ id: lessonProgress.id })
-        .from(lessonProgress)
-        .where(
-          and(
-            eq(lessonProgress.userId, userId),
-            eq(lessonProgress.completed, true)
-          )
-        ),
-      conn.select({ id: lessons.id }).from(lessons),
-    ]);
+    const userRows = await conn
+      .select({ streakCount: users.streakCount })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+    const dueRows = await conn
+      .select({ id: reviewItems.id })
+      .from(reviewItems)
+      .where(
+        and(eq(reviewItems.userId, userId), lte(reviewItems.nextReviewAt, now))
+      );
+    const completedRows = await conn
+      .select({ id: lessonProgress.id })
+      .from(lessonProgress)
+      .where(
+        and(
+          eq(lessonProgress.userId, userId),
+          eq(lessonProgress.completed, true)
+        )
+      );
+    const lessonRows = await conn.select({ id: lessons.id }).from(lessons);
 
     const totalLessons = lessonRows.length;
     const overallPercent =
@@ -606,60 +604,49 @@ export const pgStore = {
     const user = mapUser(userRow);
     const now = new Date();
 
-    const [levelRows, chapterRows, lessonRows] = await Promise.all([
-      conn.select().from(levels).orderBy(asc(levels.orderIndex)),
-      conn.select().from(chapters).orderBy(asc(chapters.orderIndex)),
-      conn.select().from(lessons).orderBy(asc(lessons.orderIndex)),
-    ]);
-
-    const [progRows, dueReviewRows, annRows] = await Promise.all([
-      conn
-        .select()
-        .from(lessonProgress)
-        .where(eq(lessonProgress.userId, userId)),
-      conn
-        .select({ id: reviewItems.id })
-        .from(reviewItems)
-        .where(
-          and(
-            eq(reviewItems.userId, userId),
-            lte(reviewItems.nextReviewAt, now)
-          )
-        ),
-      conn
-        .select()
-        .from(announcements)
-        .where(
-          user.cohortId
-            ? or(
-                isNull(announcements.cohortId),
-                eq(announcements.cohortId, user.cohortId)
-              )
-            : isNull(announcements.cohortId)
+    const levelRows = await conn.select().from(levels).orderBy(asc(levels.orderIndex));
+    const chapterRows = await conn.select().from(chapters).orderBy(asc(chapters.orderIndex));
+    const lessonRows = await conn.select().from(lessons).orderBy(asc(lessons.orderIndex));
+    const progRows = await conn
+      .select()
+      .from(lessonProgress)
+      .where(eq(lessonProgress.userId, userId));
+    const dueReviewRows = await conn
+      .select({ id: reviewItems.id })
+      .from(reviewItems)
+      .where(
+        and(eq(reviewItems.userId, userId), lte(reviewItems.nextReviewAt, now))
+      );
+    const annRows = await conn
+      .select()
+      .from(announcements)
+      .where(
+        user.cohortId
+          ? or(
+              isNull(announcements.cohortId),
+              eq(announcements.cohortId, user.cohortId)
+            )
+          : isNull(announcements.cohortId)
+      )
+      .orderBy(desc(announcements.createdAt));
+    const attemptRows = await conn
+      .select()
+      .from(examAttempts)
+      .where(
+        and(
+          eq(examAttempts.userId, userId),
+          isNotNull(examAttempts.submittedAt)
         )
-        .orderBy(desc(announcements.createdAt)),
-    ]);
-
-    const [attemptRows, cohortRows] = await Promise.all([
-      conn
-        .select()
-        .from(examAttempts)
-        .where(
-          and(
-            eq(examAttempts.userId, userId),
-            isNotNull(examAttempts.submittedAt)
-          )
-        )
-        .orderBy(desc(examAttempts.submittedAt))
-        .limit(5),
-      user.cohortId
-        ? conn
-            .select()
-            .from(cohorts)
-            .where(eq(cohorts.id, user.cohortId))
-            .limit(1)
-        : Promise.resolve([]),
-    ]);
+      )
+      .orderBy(desc(examAttempts.submittedAt))
+      .limit(5);
+    const cohortRows = user.cohortId
+      ? await conn
+          .select()
+          .from(cohorts)
+          .where(eq(cohorts.id, user.cohortId))
+          .limit(1)
+      : [];
 
     const progressList = progRows.map(mapLessonProgress);
     const completedIds = new Set(
@@ -698,28 +685,24 @@ export const pgStore = {
     const conn = requireDb();
     const now = new Date();
 
-    const [dueRows, upcomingRows] = await Promise.all([
-      conn
-        .select({
-          item: reviewItems,
-          question: questions,
-        })
-        .from(reviewItems)
-        .innerJoin(questions, eq(reviewItems.questionId, questions.id))
-        .where(
-          and(
-            eq(reviewItems.userId, userId),
-            lte(reviewItems.nextReviewAt, now)
-          )
-        )
-        .orderBy(asc(reviewItems.nextReviewAt)),
-      conn
-        .select({ id: reviewItems.id })
-        .from(reviewItems)
-        .where(
-          and(eq(reviewItems.userId, userId), gt(reviewItems.nextReviewAt, now))
-        ),
-    ]);
+    const dueRows = await conn
+      .select({
+        item: reviewItems,
+        question: questions,
+      })
+      .from(reviewItems)
+      .innerJoin(questions, eq(reviewItems.questionId, questions.id))
+      .where(
+        and(eq(reviewItems.userId, userId), lte(reviewItems.nextReviewAt, now))
+      )
+      .orderBy(asc(reviewItems.nextReviewAt));
+
+    const upcomingRows = await conn
+      .select({ id: reviewItems.id })
+      .from(reviewItems)
+      .where(
+        and(eq(reviewItems.userId, userId), gt(reviewItems.nextReviewAt, now))
+      );
 
     return {
       items: dueRows.map((r) => ({
@@ -1041,32 +1024,30 @@ export const pgStore = {
       .limit(1);
     if (!userRow) return null;
 
-    const [attemptRows, progRows, lessonRows, revRows] = await Promise.all([
-      conn
-        .select()
-        .from(examAttempts)
-        .where(
-          and(
-            eq(examAttempts.userId, userId),
-            isNotNull(examAttempts.submittedAt)
-          )
+    const attemptRows = await conn
+      .select()
+      .from(examAttempts)
+      .where(
+        and(
+          eq(examAttempts.userId, userId),
+          isNotNull(examAttempts.submittedAt)
         )
-        .orderBy(asc(examAttempts.submittedAt)),
-      conn
-        .select()
-        .from(lessonProgress)
-        .where(
-          and(
-            eq(lessonProgress.userId, userId),
-            eq(lessonProgress.completed, true)
-          )
-        ),
-      conn.select({ id: lessons.id }).from(lessons),
-      conn
-        .select({ id: reviewItems.id })
-        .from(reviewItems)
-        .where(eq(reviewItems.userId, userId)),
-    ]);
+      )
+      .orderBy(asc(examAttempts.submittedAt));
+    const progRows = await conn
+      .select()
+      .from(lessonProgress)
+      .where(
+        and(
+          eq(lessonProgress.userId, userId),
+          eq(lessonProgress.completed, true)
+        )
+      );
+    const lessonRows = await conn.select({ id: lessons.id }).from(lessons);
+    const revRows = await conn
+      .select({ id: reviewItems.id })
+      .from(reviewItems)
+      .where(eq(reviewItems.userId, userId));
 
     const attempts = attemptRows.map(mapAttempt);
 
@@ -1115,35 +1096,45 @@ export const pgStore = {
   // --- ADMIN (F11) ---
   async getAdminOverview() {
     const conn = requireDb();
-    const [studentRows, cohortRows, levelRows] = await Promise.all([
-      conn.select().from(users).where(eq(users.role, "student")),
-      conn.select().from(cohorts).orderBy(desc(cohorts.createdAt)),
-      conn.select().from(levels).orderBy(asc(levels.orderIndex)),
-    ]);
-
-    const [chapterRows, lessonRows, questionRows] = await Promise.all([
-      conn.select().from(chapters).orderBy(asc(chapters.orderIndex)),
-      conn.select().from(lessons).orderBy(asc(lessons.orderIndex)),
-      conn.select().from(questions),
-    ]);
-
-    const [annRows, failedExamRows, completedProgRows] = await Promise.all([
-      conn.select().from(announcements).orderBy(desc(announcements.createdAt)),
-      conn
-        .select({ userId: examAttempts.userId })
-        .from(examAttempts)
-        .where(
-          and(
-            eq(examAttempts.kind, "chapter_exam"),
-            isNotNull(examAttempts.submittedAt),
-            eq(examAttempts.passed, false)
-          )
-        ),
-      conn
-        .select({ userId: lessonProgress.userId })
-        .from(lessonProgress)
-        .where(eq(lessonProgress.completed, true)),
-    ]);
+    const studentRows = await conn
+      .select()
+      .from(users)
+      .where(eq(users.role, "student"));
+    const cohortRows = await conn
+      .select()
+      .from(cohorts)
+      .orderBy(desc(cohorts.createdAt));
+    const levelRows = await conn
+      .select()
+      .from(levels)
+      .orderBy(asc(levels.orderIndex));
+    const chapterRows = await conn
+      .select()
+      .from(chapters)
+      .orderBy(asc(chapters.orderIndex));
+    const lessonRows = await conn
+      .select()
+      .from(lessons)
+      .orderBy(asc(lessons.orderIndex));
+    const questionRows = await conn.select().from(questions);
+    const annRows = await conn
+      .select()
+      .from(announcements)
+      .orderBy(desc(announcements.createdAt));
+    const failedExamRows = await conn
+      .select({ userId: examAttempts.userId })
+      .from(examAttempts)
+      .where(
+        and(
+          eq(examAttempts.kind, "chapter_exam"),
+          isNotNull(examAttempts.submittedAt),
+          eq(examAttempts.passed, false)
+        )
+      );
+    const completedProgRows = await conn
+      .select({ userId: lessonProgress.userId })
+      .from(lessonProgress)
+      .where(eq(lessonProgress.completed, true));
 
     const feedbackRows = await conn
       .select()
@@ -1483,10 +1474,14 @@ export const pgStore = {
 
   async getMissingAudioItems() {
     const conn = requireDb();
-    const [qRows, lessonRows] = await Promise.all([
-      conn.select().from(questions).where(eq(questions.type, "choukai")),
-      conn.select().from(lessons).orderBy(asc(lessons.orderIndex)),
-    ]);
+    const qRows = await conn
+      .select()
+      .from(questions)
+      .where(eq(questions.type, "choukai"));
+    const lessonRows = await conn
+      .select()
+      .from(lessons)
+      .orderBy(asc(lessons.orderIndex));
 
     const missingQuestions = qRows
       .filter(
