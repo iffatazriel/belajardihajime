@@ -1,9 +1,11 @@
-import "./env.ts";
+import { loadLocalEnv } from "./env.ts";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import postgres from "postgres";
+
+loadLocalEnv();
 
 const DEMO_EMAILS = ["admin@lpk.id", "peserta@lpk.id", "baru@lpk.id"];
 const DEV_FALLBACK_SECRET =
