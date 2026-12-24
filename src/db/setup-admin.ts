@@ -7,7 +7,13 @@ import postgres from "postgres";
 
 loadLocalEnv();
 
-const DEMO_EMAILS = ["admin@lpk.id", "peserta@lpk.id", "baru@lpk.id"];
+const DEMO_EMAILS = [
+  "admin@lpk.id",
+  "peserta@lpk.id",
+  "baru@lpk.id",
+  "tertinggal@lpk.id",
+  "dewi@lpk.id",
+];
 const DEV_FALLBACK_SECRET =
   "nihongo-lpk-dev-secret-key-change-in-production-32chars";
 

@@ -76,7 +76,11 @@ export function StudentShell({
     const donated = getHasDonated();
     setHasDonated(donated);
     if (donated || session.role !== "student") return;
-    if (pathname.startsWith("/app/exam")) return;
+    if (
+      pathname.startsWith("/app/exam") ||
+      pathname.startsWith("/app/placement")
+    )
+      return;
 
     const remainingMs = getRemainingSnoozeMs();
     const delay = remainingMs > 0 ? remainingMs : 900;

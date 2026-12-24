@@ -66,7 +66,7 @@ export default function LandingPage() {
           </span>
           <span className="inline-flex items-center gap-1.5">
             <BookOpen className="h-3.5 w-3.5 text-[#be94f5]" />
-            <strong className="text-[#151313]">25+ bab</strong> video & latihan
+            <strong className="text-[#151313]">Studio Kana + N5</strong> beraudio
           </span>
           <span className="inline-flex items-center gap-1.5">
             <RotateCw className="h-3.5 w-3.5 text-[#151313]" />
@@ -125,9 +125,9 @@ export default function LandingPage() {
           </h1>
 
           <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-[#151313]/65 sm:text-base">
-            Platform LPK Bahasa Jepang online dengan peta belajar harian, kuis
-            pengunci pelajaran, review berulang, dan try out format JLPT —
-            fleksibel tanpa pindah domisili.
+            Platform belajar bahasa Jepang gratis dengan peta belajar harian,
+            kuis pengunci pelajaran, review berulang, dan try out format JLPT —
+            fleksibel dari mana saja.
           </p>
 
           {/* Interactive Quick-Start Path Finder */}
@@ -240,10 +240,10 @@ export default function LandingPage() {
               </p>
             </div>
             <Link
-              href="/login"
+              href="/register"
               className="inline-flex items-center gap-1.5 text-sm font-bold text-[#ff5734] hover:underline"
             >
-              Coba Demo Kurikulum <ArrowUpRight className="h-4 w-4" />
+              Mulai Belajar Gratis <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
 
@@ -264,7 +264,7 @@ export default function LandingPage() {
               {
                 badge: "Level 1 · Tersedia",
                 badgeColor: "bg-[#ff5734] text-white",
-                title: "JLPT N5 (25 Bab)",
+                title: "JLPT N5 (Bertahap)",
                 duration: "4–6 bulan",
                 req: "Syarat lulus: Ujian level ≥ 70%",
                 points: [
@@ -324,7 +324,7 @@ export default function LandingPage() {
             {
               tag: "Hemat Kuota",
               color: "bg-[#fccc42]/25",
-              title: "Streaming HLS 360p–720p",
+              title: "Video YouTube 360p–720p",
               desc: "Lanjut otomatis dari detik terakhir dengan pengatur kecepatan video.",
             },
             {

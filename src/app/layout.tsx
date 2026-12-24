@@ -3,10 +3,40 @@ import { Suspense } from "react";
 import { NavigationProgress } from "@/components/ui/NavigationProgress";
 import "./globals.css";
 
+const appUrl =
+  process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://belajardihajime.com";
+
 export const metadata: Metadata = {
-  title: "Hajime — Belajar Bahasa Jepang Terstruktur dari Nol",
+  metadataBase: new URL(appUrl),
+  title: {
+    default: "Hajime — Belajar Bahasa Jepang Terstruktur dari Nol",
+    template: "%s | Hajime",
+  },
   description:
-    "Belajar bahasa Jepang terstruktur dari nol sampai lulus JLPT N5 & N4 di Hajime (belajardihajime) dengan jadwal fleksibel, review berulang, dan try out format JLPT.",
+    "Belajar bahasa Jepang terstruktur dari nol sampai lulus JLPT N5 & N4 gratis di Hajime (@belajardihajime) dengan Studio Kana, review berulang, dan try out format JLPT.",
+  openGraph: {
+    title: "Hajime — Belajar Bahasa Jepang Terstruktur dari Nol",
+    description:
+      "Belajar Hiragana, Katakana, kosakata beraudio, pola kalimat, review berulang 1–30 hari, dan simulasi Try Out JLPT N5 — 100% gratis.",
+    siteName: "Hajime",
+    locale: "id_ID",
+    type: "website",
+    images: [
+      {
+        url: "/icon/profil-hajime.png",
+        width: 1024,
+        height: 1024,
+        alt: "Hajime — Belajar Bahasa Jepang dari Nol",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: "Hajime — Belajar Bahasa Jepang Terstruktur dari Nol",
+    description:
+      "Platform belajar bahasa Jepang gratis dari nol sampai JLPT N5 (@belajardihajime).",
+    images: ["/icon/profil-hajime.png"],
+  },
   icons: {
     icon: [
       { url: "/icon/favicon.ico", sizes: "any" },

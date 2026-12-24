@@ -2,6 +2,16 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { saveAudioBuffer } from "@/lib/audio-storage";
 
+const ALLOWED_EXTENSIONS = new Set(["mp3", "wav", "ogg", "webm", "m4a"]);
+
+const EXT_TO_CONTENT_TYPE: Record<string, string> = {
+  mp3: "audio/mpeg",
+  wav: "audio/wav",
+  ogg: "audio/ogg",
+  webm: "audio/webm",
+  m4a: "audio/mp4",
+};
+
 const ALLOWED_TYPES: Record<string, string> = {
   "audio/mpeg": "mp3",
   "audio/mp3": "mp3",
@@ -37,9 +47,25 @@ export async function POST(request: Request) {
       );
     }
 
-    const extFromName = file.name.split(".").pop()?.toLowerCase() || "mp3";
-    const extension = ALLOWED_TYPES[file.type] || extFromName;
-    const contentType = file.type || "audio/mpeg";
+    const extFromName = file.name.split(".").pop()?.toLowerCase() || "";
+    const extension =
+      ALLOWED_TYPES[file.type] ||
+      (ALLOWED_EXTENSIONS.has(extFromName) ? extFromName : "");
+
+    if (!extension) {
+      return NextResponse.json(
+        {
+          error:
+            "Format file tidak didukung. Gunakan file audio MP3, WAV, OGG, WEBM, atau M4A.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const contentType =
+      file.type && ALLOWED_TYPES[file.type]
+        ? file.type
+        : EXT_TO_CONTENT_TYPE[extension] || "audio/mpeg";
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const saved = await saveAudioBuffer({
