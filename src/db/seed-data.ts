@@ -210,7 +210,7 @@ export function createInitialSeedData(): LocalDatabase {
       title: "Pelajaran 1: Vokal Hiragana (あ・い・う・え・お)",
       summary: "Cara baca, pengucapan, dan contoh kata sederhana dari 5 huruf vokal.",
       orderIndex: 1,
-      bunnyVideoId: "demo-hiragana-vokal",
+      bunnyVideoId: "https://youtu.be/xOZlbsHSH40",
       videoDurationSec: 640,
       vocabJson: [
         { id: "v1", japanese: "あい", reading: "あい", romaji: "ai", meaning: "Cinta" },
@@ -237,7 +237,7 @@ export function createInitialSeedData(): LocalDatabase {
       title: "Pelajaran 2: Salam Sehari-hari (あいさつ)",
       summary: "Salam pagi, siang, malam, terima kasih, dan permintaan maaf di lingkungan kerja.",
       orderIndex: 2,
-      bunnyVideoId: "demo-aisatsu",
+      bunnyVideoId: "https://youtu.be/lryrN9aWH8Q",
       videoDurationSec: 720,
       vocabJson: [
         { id: "v5", japanese: "おはようございます", reading: "おはようございます", romaji: "ohayou gozaimasu", meaning: "Selamat pagi (sopan)" },
@@ -263,7 +263,7 @@ export function createInitialSeedData(): LocalDatabase {
       title: "Pelajaran 1: Katakana Dasar & Angka 1–10",
       summary: "Mengenal Katakana untuk nama asing dan angka dasar 1 sampai 10.",
       orderIndex: 1,
-      bunnyVideoId: "demo-katakana-angka",
+      bunnyVideoId: "https://youtu.be/iduFdz_9qQ0",
       videoDurationSec: 690,
       vocabJson: [
         { id: "v9", japanese: "インドネシア", reading: "インドネシア", romaji: "Indoneshia", meaning: "Indonesia" },
@@ -288,7 +288,7 @@ export function createInitialSeedData(): LocalDatabase {
       title: "Pelajaran 1: Pola 〜は〜です (Perkenalan)",
       summary: "Memperkenalkan nama, asal negara, dan pekerjaan dengan kalimat positif & negatif.",
       orderIndex: 1,
-      bunnyVideoId: "demo-n5-bab1-p1",
+      bunnyVideoId: "https://youtu.be/OxOw2WJPrDE",
       videoDurationSec: 810,
       vocabJson: [
         { id: "v12", japanese: "私", reading: "わたし", romaji: "watashi", meaning: "Saya" },
@@ -325,7 +325,7 @@ export function createInitialSeedData(): LocalDatabase {
       title: "Pelajaran 2: Kalimat Tanya 〜か dan Partikel も・の",
       summary: "Bertanya dengan partikel か, menyatakan 'juga' dengan も, dan kepemilikan の.",
       orderIndex: 2,
-      bunnyVideoId: "demo-n5-bab1-p2",
+      bunnyVideoId: "https://youtu.be/vI2XJ8xxdUw",
       videoDurationSec: 780,
       vocabJson: [
         { id: "v17", japanese: "先生", reading: "せんせい", romaji: "sensei", meaning: "Guru / Pengajar" },
@@ -360,7 +360,7 @@ export function createInitialSeedData(): LocalDatabase {
       title: "Pelajaran 1: Kata Tunjuk これ・それ・あれ",
       summary: "Membedakan jarak benda terhadap pembicara dan lawan bicara.",
       orderIndex: 1,
-      bunnyVideoId: "demo-n5-bab2-p1",
+      bunnyVideoId: "https://youtu.be/4lbMBF45qIY",
       videoDurationSec: 750,
       vocabJson: [
         { id: "v21", japanese: "本", reading: "ほん", romaji: "hon", meaning: "Buku" },
