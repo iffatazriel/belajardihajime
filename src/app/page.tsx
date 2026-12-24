@@ -374,9 +374,17 @@ export default function LandingPage() {
             />
             <span className="text-xs text-white/45">@belajardihajime</span>
           </div>
-          <p className="text-xs text-white/55">
-            Belajar bahasa Jepang terstruktur dari nol · belajardihajime.com
-          </p>
+          <div className="flex flex-wrap items-center gap-4 text-xs text-white/55">
+            <Link href="/privacy" className="hover:text-white transition-colors">
+              Kebijakan Privasi
+            </Link>
+            <span>·</span>
+            <Link href="/terms" className="hover:text-white transition-colors">
+              Ketentuan Layanan
+            </Link>
+            <span>·</span>
+            <span>belajardihajime.com</span>
+          </div>
         </div>
       </footer>
     </div>

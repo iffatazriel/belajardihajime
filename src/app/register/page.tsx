@@ -154,8 +154,23 @@ export default function RegisterPage() {
                   className="mt-0.5 h-4 w-4 shrink-0 accent-[#ff5734]"
                 />
                 <span>
-                  Saya menyetujui pengolahan data akun &amp; progres belajar saya
-                  di Hajime sesuai ketentuan <strong>UU PDP</strong>.
+                  Saya menyetujui{" "}
+                  <Link
+                    href="/privacy"
+                    target="_blank"
+                    className="font-bold text-[#ff5734] hover:underline"
+                  >
+                    Kebijakan Privasi (UU PDP)
+                  </Link>{" "}
+                  dan{" "}
+                  <Link
+                    href="/terms"
+                    target="_blank"
+                    className="font-bold text-[#ff5734] hover:underline"
+                  >
+                    Ketentuan Layanan
+                  </Link>{" "}
+                  Hajime.
                 </span>
               </label>
 
