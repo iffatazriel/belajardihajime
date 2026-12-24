@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Volume2, CheckCircle2, Loader2 } from "lucide-react";
+import { resolveManifestAudioUrl } from "@/lib/audio-manifest";
 import { cn } from "@/lib/utils";
 
 interface AudioPlayButtonProps {
@@ -38,8 +39,10 @@ export function AudioPlayButton({
       onPlayed?.();
     };
 
-    if (audioUrl) {
-      const audio = new Audio(audioUrl);
+    const effectiveUrl = audioUrl || resolveManifestAudioUrl(fallbackText);
+
+    if (effectiveUrl) {
+      const audio = new Audio(effectiveUrl);
       audio.onended = finish;
       audio.onerror = () => speakFallback(finish);
       audio.play().catch(() => speakFallback(finish));
@@ -54,6 +57,9 @@ export function AudioPlayButton({
       const utter = new SpeechSynthesisUtterance(fallbackText);
       utter.lang = "ja-JP";
       utter.rate = 0.92;
+      const voices = window.speechSynthesis.getVoices();
+      const jaVoice = voices.find((v) => v.lang.toLowerCase().startsWith("ja"));
+      if (jaVoice) utter.voice = jaVoice;
       utter.onend = finish;
       utter.onerror = finish;
       window.speechSynthesis.speak(utter);

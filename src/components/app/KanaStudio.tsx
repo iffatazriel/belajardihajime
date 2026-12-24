@@ -22,16 +22,45 @@ import {
   type KanaChar,
   type KanaGroup,
 } from "@/data/kana";
+import { resolveManifestAudioUrl } from "@/lib/audio-manifest";
 import { cn, shuffleArray } from "@/lib/utils";
 
 const STORAGE_KEY = "nihongo_kana_mastered_v1";
 
+let activeKanaAudio: HTMLAudioElement | null = null;
+
 function speakJapanese(text: string) {
+  if (typeof window === "undefined") return;
+
+  // Stop any currently playing sound cleanly
+  if (activeKanaAudio) {
+    activeKanaAudio.pause();
+    activeKanaAudio.currentTime = 0;
+    activeKanaAudio = null;
+  }
+
+  const mp3Url = resolveManifestAudioUrl(text);
+  if (mp3Url) {
+    const audio = new Audio(mp3Url);
+    activeKanaAudio = audio;
+    audio.play().catch(() => {
+      speakWithBrowserFallback(text);
+    });
+    return;
+  }
+
+  speakWithBrowserFallback(text);
+}
+
+function speakWithBrowserFallback(text: string) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "ja-JP";
   u.rate = 0.85;
+  const voices = window.speechSynthesis.getVoices();
+  const jaVoice = voices.find((v) => v.lang.toLowerCase().startsWith("ja"));
+  if (jaVoice) u.voice = jaVoice;
   window.speechSynthesis.speak(u);
 }
 
