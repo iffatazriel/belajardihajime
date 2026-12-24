@@ -4,11 +4,23 @@ import type { UserRole } from "@/types";
 
 const SESSION_COOKIE = "nihongo_lpk_session";
 
+const DEV_FALLBACK_SECRET =
+  "nihongo-lpk-dev-secret-key-change-in-production-32chars";
+
 function getSecretKey() {
-  const secret =
-    process.env.AUTH_SECRET ||
-    "nihongo-lpk-dev-secret-key-change-in-production-32chars";
-  return new TextEncoder().encode(secret);
+  const envSecret = process.env.AUTH_SECRET?.trim();
+  const isProd = process.env.NODE_ENV === "production";
+
+  if (isProd) {
+    if (!envSecret || envSecret.length < 32 || envSecret === DEV_FALLBACK_SECRET) {
+      throw new Error(
+        "AUTH_SECRET tidak valid untuk production. Wajib diisi string acak minimal 32 karakter dan bukan nilai default development."
+      );
+    }
+    return new TextEncoder().encode(envSecret);
+  }
+
+  return new TextEncoder().encode(envSecret || DEV_FALLBACK_SECRET);
 }
 
 export interface SessionPayload {

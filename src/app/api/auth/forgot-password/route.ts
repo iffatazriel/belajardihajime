@@ -17,6 +17,19 @@ export async function POST(request: Request) {
       );
     }
 
+    const resendKey = process.env.RESEND_API_KEY?.trim();
+    const isProd = process.env.NODE_ENV === "production";
+
+    if (!resendKey && isProd) {
+      return NextResponse.json(
+        {
+          error:
+            "Layanan reset kata sandi via email belum aktif. Silakan masuk dengan Google atau hubungi admin Hajime.",
+        },
+        { status: 503 }
+      );
+    }
+
     const result = await store.createPasswordResetToken(parsed.data.email);
 
     // Always return generic success message to prevent email enumeration
@@ -33,11 +46,10 @@ export async function POST(request: Request) {
       new URL(request.url).origin;
     const resetUrl = `${baseUrl}/reset-password/${result.token}`;
 
-    const resendKey = process.env.RESEND_API_KEY?.trim();
     if (resendKey) {
       const from =
         process.env.EMAIL_FROM || "Hajime <onboarding@resend.dev>";
-      await fetch("https://api.resend.com/emails", {
+      const mailRes = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${resendKey}`,
@@ -63,6 +75,13 @@ export async function POST(request: Request) {
         }),
       });
 
+      if (!mailRes.ok) {
+        return NextResponse.json(
+          { error: "Gagal mengirim email reset kata sandi. Coba lagi nanti." },
+          { status: 502 }
+        );
+      }
+
       return NextResponse.json({
         ok: true,
         emailSent: true,
@@ -71,13 +90,13 @@ export async function POST(request: Request) {
       });
     }
 
-    // Fallback when RESEND_API_KEY is not configured yet: expose preview link for testing
+    // Development-only fallback when RESEND_API_KEY is not configured yet
     return NextResponse.json({
       ok: true,
       emailSent: false,
       devResetUrl: resetUrl,
       message:
-        "RESEND_API_KEY belum diisi di .env — gunakan tautan langsung di bawah untuk menguji reset kata sandi.",
+        "Mode Development: RESEND_API_KEY belum diisi — gunakan tautan langsung di bawah untuk menguji reset kata sandi.",
     });
   } catch {
     return NextResponse.json(

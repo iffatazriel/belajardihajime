@@ -13,6 +13,7 @@
     "db:sync": "node src/db/migrate.ts",
     "db:studio": "drizzle-kit studio",
     "db:seed": "node src/db/seed.ts",
+    "admin:setup": "node src/db/setup-admin.ts",
     "audio:generate": "node src/db/generate-missing-audio.ts",
     "audio:migrate-supabase": "node src/db/migrate-audio-to-supabase.ts"
   },

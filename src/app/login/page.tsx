@@ -119,7 +119,9 @@ function LoginFormContent() {
               Masuk ke Akun
             </h2>
             <p className="mt-1 text-sm text-[#151313]/60">
-              Gunakan akunmu atau pilih akses cepat demo di bawah.
+              {showDemoLogin
+                ? "Gunakan akunmu atau pilih akses cepat demo di bawah."
+                : "Masuk untuk melanjutkan belajar bahasa Jepang di Hajime."}
             </p>
           </div>
 
